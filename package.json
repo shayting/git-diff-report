@@ -1,0 +1,12 @@
+{
+  "name": "git-diff-report",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "git-diff-report": "./dist/cli.js" },
+  "files": ["dist"],
+  "scripts": { "build": "tsc", "prepack": "npm run build" },
+  "engines": { "node": ">=24" },
+  "dependencies": { "@pierre/diffs": "1.7.3" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.3" }
+}
