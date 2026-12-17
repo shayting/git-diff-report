@@ -171,8 +171,8 @@ export async function renderReport(before: Commit, after: Commit, patch: string)
   ).join('\n')
   const body = files.length ? `<div class="report-body">
   <details class="file-nav" open>
-    <summary>變更檔案</summary>
-    <nav aria-label="變更檔案">
+    <summary>異動檔案</summary>
+    <nav aria-label="異動檔案">
     <div class="file-filters">
       <label for="file-search">搜尋檔名<input id="file-search" type="search"></label>
       <label for="file-status">變更類型<span class="select-control"><select id="file-status"><option value="">全部類型</option>${options}</select></span></label>
@@ -191,7 +191,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string)
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${scriptHash}'">
-  <title>Git 差異報告</title>
+  <title>Git Diff Report</title>
   <style>body { margin: 0; }</style>
 </head>
 <body>
@@ -201,7 +201,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string)
       <style>${styles}</style>
       <div class="report">
         <main>
-          <h1>Git 差異報告</h1>
+          <h1>Git Diff Report</h1>
           <dl class="commits">${renderCommit('Before', before)}${renderCommit('After', after)}</dl>
           <ul class="totals" aria-label="變更摘要">
             <li>${files.length} 個檔案</li>
