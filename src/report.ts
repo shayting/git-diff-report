@@ -202,7 +202,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string)
       <div class="report">
         <main>
           <h1>Git Diff Report</h1>
-          <dl class="commits">${renderCommit('Before', before)}${renderCommit('After', after)}</dl>
+          <dl class="commits" hidden>${renderCommit('Before', before)}${renderCommit('After', after)}</dl>
           <ul class="totals" aria-label="變更摘要">
             <li>${files.length} 個檔案</li>
             <li class="added">+${totalAdded} 行新增</li>
