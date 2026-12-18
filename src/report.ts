@@ -61,40 +61,57 @@ const reportScript = `(() => {
   status.addEventListener('change', filterFiles);
 })();`
 
+type ColorMode = 'light' | 'dark'
+
+function themeStyles(mode: ColorMode): string {
+  const colors = mode === 'dark' ? {
+    background: '#0d1117', foreground: '#e6edf3', surface: '#161b22', border: '#8b949e',
+    muted: '#b1bac4', focus: '#79c0ff', input: '#0d1117', inputBorder: '#8b949e',
+    link: '#79c0ff', track: '#21262d', thumb: '#8b949e', badge: '#30363d', badgeText: '#e6edf3',
+    added: '#7ee787', deleted: '#ffa198',
+  } : {
+    background: '#f5f7fa', foreground: '#172033', surface: '#ffffff', border: '#d4dce8',
+    muted: '#44536d', focus: '#1d4ed8', input: '#ffffff', inputBorder: '#8795aa',
+    link: '#264aa0', track: '#edf1f7', thumb: '#8795aa', badge: '#e8eef7', badgeText: '#344560',
+    added: '#17663c', deleted: '#a12338',
+  }
+  return `:host { color-scheme: ${mode}; ${Object.entries(colors).map(([name, value]) => `--report-${name}: ${value};`).join(' ')} }`
+}
+
 const styles = `
-  :host { display: block; color-scheme: light; }
-  .report { background: #f5f7fa; color: #172033; min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
+  :host { display: block; }
+  .report { background: var(--report-background); color: var(--report-foreground); min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
   .report main { margin: auto; padding: clamp(16px, 3vw, 48px); }
   .report h1 { margin: 0 0 16px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
   .report h2 { font-size: 1.125rem; margin: 0 0 12px; }
   .report [hidden] { display: none !important; }
-  .report :focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .report :focus-visible { outline: 2px solid var(--report-focus); outline-offset: 2px; }
   .report summary { display: flex; align-items: center; gap: 10px; list-style: none; }
   .report summary::-webkit-details-marker { display: none; }
   .report summary::marker { content: ''; }
   .report summary::before { content: ''; box-sizing: border-box; flex: 0 0 8px; width: 8px; height: 8px; margin-inline: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
   .report details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
   .commits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px; margin: 0; }
-  .commit, .file-nav, .file-section { background: white; border: 1px solid #d4dce8; border-radius: 8px; }
+  .commit, .file-nav, .file-section { background: var(--report-surface); border: 1px solid var(--report-border); border-radius: 8px; }
   .commit, .file-nav { padding: 16px; }
   .commit dt { font-weight: 650; }
-  .commit code { margin-inline-start: 8px; color: #44536d; }
+  .commit code { margin-inline-start: 8px; color: var(--report-muted); }
   .commit dd { margin: 4px 0 0; overflow-wrap: anywhere; }
   .totals { display: flex; gap: 8px 16px; flex-wrap: wrap; margin: 16px 0; padding: 0; list-style: none; font-weight: 650; }
   .report-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .file-nav > summary { cursor: pointer; font-weight: 650; font-size: 1.125rem; }
   .file-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
   .file-nav label { display: block; margin-top: 8px; font-weight: 600; }
-  .file-nav input, .file-nav select { box-sizing: border-box; appearance: none; width: 100%; height: 42px; margin-top: 4px; padding: 8px 12px; border: 1px solid #8795aa; border-radius: 6px; background-color: #fff; color: #172033; font: inherit; line-height: 1.5; }
+  .file-nav input, .file-nav select { box-sizing: border-box; appearance: none; width: 100%; height: 42px; margin-top: 4px; padding: 8px 12px; border: 1px solid var(--report-inputBorder); border-radius: 6px; background-color: var(--report-input); color: var(--report-foreground); font: inherit; line-height: 1.5; }
   .select-control { display: block; position: relative; margin-top: 4px; }
   .file-nav .select-control select { appearance: none; margin-top: 0; padding-right: 36px; }
-  .select-control::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid #44536d; border-bottom: 2px solid #44536d; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .select-control::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--report-muted); border-bottom: 2px solid var(--report-muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
   .file-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 6px 16px; max-height: 12rem; overflow: auto; padding: 2px; margin: 0; list-style: none; }
-  .file-nav a { display: block; color: #264aa0; overflow-wrap: anywhere; }
-  .file-nav [role="status"] { color: #44536d; font-size: 0.875rem; margin: 10px 0; }
+  .file-nav a { display: block; color: var(--report-link); overflow-wrap: anywhere; }
+  .file-nav [role="status"] { color: var(--report-muted); font-size: 0.875rem; margin: 10px 0; }
   .file-section { min-width: 0; margin-bottom: 10px; scroll-margin-top: 16px; }
   .file-section summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
-  .file-section[open] summary { border-bottom: 1px solid #d4dce8; }
+  .file-section[open] summary { border-bottom: 1px solid var(--report-border); }
   .file-section .no-lines { padding: 0 14px; }
   /* SSR uses display: contents and clips long lines. Give each side its own scroll container. */
   .file-section [data-diff] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 0; }
@@ -102,24 +119,25 @@ const styles = `
   .file-section [data-code] > [data-gutter] { display: block; flex-shrink: 0; }
   .file-section [data-code] > [data-content] { display: block; flex: 1 0 max-content; overflow: visible; }
   .file-section [data-code]::-webkit-scrollbar { height: 10px; }
-  .file-section [data-code]::-webkit-scrollbar-track { background: #edf1f7; }
-  .file-section [data-code]::-webkit-scrollbar-thumb { background-color: #8795aa; }
+  .file-section [data-code]::-webkit-scrollbar-track { background: var(--report-track); }
+  .file-section [data-code]::-webkit-scrollbar-thumb { background-color: var(--report-thumb); }
   .filename { font-weight: 600; }
-  .badge { display: inline-block; background: #e8eef7; color: #344560; padding: 1px 7px; border-radius: 4px; margin-inline: 6px; font-size: .8rem; }
+  .badge { display: inline-block; background: var(--report-badge); color: var(--report-badgeText); padding: 1px 7px; border-radius: 4px; margin-inline: 6px; font-size: .8rem; }
   .file-count { display: inline-flex; gap: 8px; font-size: .875rem; }
-  .added { color: #17663c; }
-  .deleted { color: #a12338; }
+  .added { color: var(--report-added); }
+  .deleted { color: var(--report-deleted); }
   @media (max-width: 750px) {
     .file-filters { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }
 `
 
-export async function renderReport(before: Commit, after: Commit, patch: string): Promise<string> {
+export async function renderReport(before: Commit, after: Commit, patch: string, mode: ColorMode = 'light'): Promise<string> {
   const rendered = patch ? await preloadPatchFile({
     patch,
     options: {
       diffStyle: 'split',
-      theme: 'pierre-light',
+      theme: mode === 'dark' ? 'github-dark-default' : 'github-light',
+      themeType: mode,
       overflow: 'scroll',
       hunkSeparators: 'simple',
       disableFileHeader: true,
@@ -190,6 +208,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string)
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="${mode}">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${scriptHash}'">
   <title>Git Diff Report</title>
   <style>body { margin: 0; }</style>
@@ -198,7 +217,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string)
   <diffs-container>
     <template shadowrootmode="open">
       ${[...sharedStyles].join('\n')}
-      <style>${styles}</style>
+      <style>${themeStyles(mode)}${styles}</style>
       <div class="report">
         <main>
           <h1>Git Diff Report</h1>

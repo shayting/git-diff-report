@@ -22,11 +22,17 @@ git-diff-report HEAD~1 HEAD
 
 第一個參數是 Before，第二個是 After。可以使用 commit SHA、tag 或分支名稱。報告會輸出到目前目錄的 `git-diff-report.html`。同名檔案已存在時會保留原檔。
 
+預設輸出淺色報告，程式碼高亮使用 `github-light`。加入 `--dark` 可輸出深色報告，使用 `github-dark-default`：
+
+```sh
+git-diff-report --dark HEAD~1 HEAD
+```
+
 使用支援宣告式 Shadow DOM 的現代瀏覽器開啟報告。報告的 HTML 與樣式都在同一個檔案內，並包含變更中的原始碼。
 
 ## 瀏覽報告
 
-報告上方顯示兩個 commit 的訊息與新增、刪除行數。可依檔名搜尋、依變更類型篩選，或點清單中的檔名跳到並展開左右差異。搜尋重新命名的檔案時，舊檔名和新檔名都可搜尋。
+報告上方顯示檔案數與新增、刪除行數，Before / After commit 訊息區塊目前隱藏。可依檔名搜尋、依變更類型篩選，或點清單中的檔名跳到並展開左右差異。搜尋重新命名的檔案時，舊檔名和新檔名都可搜尋。
 
 ## 更新已連結的版本
 

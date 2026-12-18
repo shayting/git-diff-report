@@ -2,6 +2,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
+import { parseArgs } from 'node:util'
 import { renderReport } from './report.js'
 
 const outputFile = 'git-diff-report.html'
@@ -28,9 +29,12 @@ function describeCommit(sha: string) {
 }
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2)
+  const { values, positionals: args } = parseArgs({
+    options: { dark: { type: 'boolean', default: false } },
+    allowPositionals: true,
+  })
   if (args.length !== 2) {
-    console.error('用法：git-diff-report <commit1> <commit2>')
+    console.error('用法：git-diff-report [--dark] <commit1> <commit2>')
     process.exitCode = 1
     return
   }
@@ -42,7 +46,7 @@ async function main(): Promise<void> {
     '--src-prefix=a/', '--dst-prefix=b/', '--find-renames', before, after, '--',
   )
 
-  const report = await renderReport(describeCommit(before), describeCommit(after), patch)
+  const report = await renderReport(describeCommit(before), describeCommit(after), patch, values.dark ? 'dark' : 'light')
 
   writeFileSync(outputFile, report, { encoding: 'utf8', flag: 'wx' })
   console.log(`已產生 ${outputFile}`)
