@@ -2,6 +2,21 @@
 
 用本機 Git 比對兩個 commit，透過 `@pierre/diffs` 產生含語法高亮與左右對照的單一 HTML 報告。
 
+## Demo
+
+下載 repo 後，直接用現代瀏覽器開啟 [淺色示範報告](demo/index.html) 或 [深色示範報告](demo/dark.html)，不需要啟動伺服器。示範使用虛構的商店設定，包含修改、新增、刪除及重新命名的檔案。
+
+「異動檔案」預設收合，原位與下方檔案區塊等寬且沒有陰影，往下捲動至畫面頂端後會切換為滿版置頂工具列。展開後可搜尋、篩選，點選檔名會跳到並展開該檔案的差異；在置頂狀態點選時，清單也會自動收合。可先展開幾個檔案，再捲動查看置頂效果。
+
+修改報告程式後，可重新產生示範檔：
+
+```sh
+npm ci
+npm run demo
+```
+
+示範資料位於 [demo/example.patch](demo/example.patch)，產生程式位於 [scripts/generate-demo.mjs](scripts/generate-demo.mjs)。
+
 ## 安裝
 
 需要 Node.js 24 或更新版本，以及已安裝的 Git。解壓縮後，在專案目錄執行：

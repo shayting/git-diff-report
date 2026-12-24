@@ -31,6 +31,26 @@ const reportScript = `(() => {
   const search = root.querySelector('#file-search');
   const status = root.querySelector('#file-status');
   const results = root.querySelector('#filter-count');
+  const fileNav = root.querySelector('.file-nav');
+  const reportBody = root.querySelector('.report-body');
+  function updateStickyState() {
+    const stuck = reportBody.getBoundingClientRect().top <= 0;
+    fileNav.classList.toggle('is-stuck', stuck);
+    return stuck;
+  }
+
+  function updateNavHeight() {
+    reportBody.style.setProperty('--file-nav-height', fileNav.getBoundingClientRect().height + 'px');
+  }
+
+  new ResizeObserver(() => {
+    updateStickyState();
+    updateNavHeight();
+  }).observe(fileNav);
+  window.addEventListener('scroll', updateStickyState, { passive: true });
+  window.addEventListener('resize', updateStickyState);
+  updateStickyState();
+  updateNavHeight();
   const files = Array.from(root.querySelectorAll('[data-file-link]'), (link) => ({
     link,
     section: root.getElementById(link.hash.slice(1)),
@@ -52,8 +72,10 @@ const reportScript = `(() => {
   for (const { link, section } of files) {
     link.addEventListener('click', (event) => {
       event.preventDefault();
+      if (updateStickyState()) fileNav.open = false;
       section.open = true;
-      section.querySelector('summary').focus();
+      updateNavHeight();
+      section.querySelector('summary').focus({ preventScroll: true });
       section.scrollIntoView({ block: 'start' });
     });
   }
@@ -80,8 +102,8 @@ function themeStyles(mode: ColorMode): string {
 
 const styles = `
   :host { display: block; }
-  .report { background: var(--report-background); color: var(--report-foreground); min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
-  .report main { margin: auto; padding: clamp(16px, 3vw, 48px); }
+  .report { --report-gutter: clamp(16px, 3vw, 48px); background: var(--report-background); color: var(--report-foreground); min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
+  .report main { margin: auto; padding: var(--report-gutter); }
   .report h1 { margin: 0 0 16px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
   .report h2 { font-size: 1.125rem; margin: 0 0 12px; }
   .report [hidden] { display: none !important; }
@@ -92,14 +114,21 @@ const styles = `
   .report summary::before { content: ''; box-sizing: border-box; flex: 0 0 8px; width: 8px; height: 8px; margin-inline: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
   .report details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
   .commits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px; margin: 0; }
-  .commit, .file-nav, .file-section { background: var(--report-surface); border: 1px solid var(--report-border); border-radius: 8px; }
-  .commit, .file-nav { padding: 16px; }
+  .commit, .file-section { background: var(--report-surface); border: 1px solid var(--report-border); border-radius: 8px; }
+  .commit { padding: 16px; }
   .commit dt { font-weight: 650; }
   .commit code { margin-inline-start: 8px; color: var(--report-muted); }
   .commit dd { margin: 4px 0 0; overflow-wrap: anywhere; }
   .totals { display: flex; gap: 8px 16px; flex-wrap: wrap; margin: 16px 0; padding: 0; list-style: none; font-weight: 650; }
   .report-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .file-nav > summary { cursor: pointer; font-weight: 650; font-size: 1.125rem; }
+  .file-nav { position: sticky; top: 0; z-index: 10; align-self: start; min-width: 0; padding-inline: 16px; background: var(--report-track); border: 1px solid var(--report-border); border-radius: 8px; }
+  .file-nav.is-stuck { margin-inline: calc(-1 * var(--report-gutter)); padding-inline: var(--report-gutter); border-inline: 0; border-radius: 0; box-shadow: 0 3px 8px rgb(0 0 0 / 8%); }
+  .file-nav > summary { min-height: 48px; padding-block: 4px; cursor: pointer; font-weight: 650; font-size: 1rem; }
+  .file-nav > summary::before { order: 1; margin-inline-start: auto; margin-inline-end: 4px; }
+  .file-nav-title { display: flex; align-items: center; gap: 8px; }
+  .file-nav-title svg { flex-shrink: 0; }
+  .file-nav-count { color: var(--report-muted); font-size: 0.875rem; font-weight: 400; }
+  .file-nav > nav { max-height: 50vh; max-height: 50dvh; overflow-y: auto; padding: 4px 4px 16px; margin: 0 -4px; border-top: 1px solid var(--report-border); }
   .file-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
   .file-nav label { display: block; margin-top: 8px; font-weight: 600; }
   .file-nav input, .file-nav select { box-sizing: border-box; appearance: none; width: 100%; height: 42px; margin-top: 4px; padding: 8px 12px; border: 1px solid var(--report-inputBorder); border-radius: 6px; background-color: var(--report-input); color: var(--report-foreground); font: inherit; line-height: 1.5; }
@@ -109,7 +138,8 @@ const styles = `
   .file-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 6px 16px; max-height: 12rem; overflow: auto; padding: 2px; margin: 0; list-style: none; }
   .file-nav a { display: block; color: var(--report-link); overflow-wrap: anywhere; }
   .file-nav [role="status"] { color: var(--report-muted); font-size: 0.875rem; margin: 10px 0; }
-  .file-section { min-width: 0; margin-bottom: 10px; scroll-margin-top: 16px; }
+  .file-section { min-width: 0; margin-bottom: 10px; }
+  .file-section, .file-section summary { scroll-margin-top: calc(var(--file-nav-height, 64px) + 16px); }
   .file-section summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
   .file-section[open] summary { border-bottom: 1px solid var(--report-border); }
   .file-section .no-lines { padding: 0 14px; }
@@ -188,12 +218,12 @@ export async function renderReport(before: Commit, after: Commit, patch: string,
 </details>`,
   ).join('\n')
   const body = files.length ? `<div class="report-body">
-  <details class="file-nav" open>
-    <summary>異動檔案</summary>
+  <details class="file-nav">
+    <summary><span class="file-nav-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 5h10M7 10h10M7 15h10M3 5h1M3 10h1M3 15h1"/></svg>異動檔案</span><span class="file-nav-count">${files.length} 個檔案</span></summary>
     <nav aria-label="異動檔案">
     <div class="file-filters">
       <label for="file-search">搜尋檔名<input id="file-search" type="search"></label>
-      <label for="file-status">變更類型<span class="select-control"><select id="file-status"><option value="">全部類型</option>${options}</select></span></label>
+      <label for="file-status">異動類型<span class="select-control"><select id="file-status"><option value="">全部類型</option>${options}</select></span></label>
     </div>
     <p id="filter-count" role="status">顯示 ${files.length} / ${files.length} 個檔案</p>
     <ul>${links}</ul>
