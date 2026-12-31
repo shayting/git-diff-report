@@ -49,77 +49,386 @@
   --report-deleted: #ffa198;
 }
 
-:host { display: block; }
-.report { --report-gutter: clamp(16px, 3vw, 48px); background: var(--report-background); color: var(--report-foreground); min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
-.report main { margin: auto; padding: var(--report-gutter); }
-.report h1 { margin: 0 0 16px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
-.report button { padding: 7px 12px; border: 1px solid var(--report-inputBorder); border-radius: 6px; background: var(--report-input); color: var(--report-foreground); font: inherit; cursor: pointer; }
-.report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
-.report-actions p { margin: 0; color: var(--report-muted); font-size: .875rem; }
-.report h2 { font-size: 1.125rem; margin: 0 0 12px; }
-.report [hidden] { display: none !important; }
-.report :focus-visible { outline: 2px solid var(--report-focus); outline-offset: 2px; }
-.report summary { display: flex; align-items: center; gap: 10px; list-style: none; }
-.report summary::-webkit-details-marker { display: none; }
-.report summary::marker { content: ''; }
-.report summary::before { content: ''; box-sizing: border-box; flex: 0 0 8px; width: 8px; height: 8px; margin-inline: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
-.report details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
-.commits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 12px; margin: 0; }
-.commit, .file-section { background: var(--report-surface); border: 1px solid var(--report-border); border-radius: 8px; }
-.commit { padding: 16px; }
-.commit dt { font-weight: 650; }
-.commit code { margin-inline-start: 8px; color: var(--report-muted); }
-.commit dd { margin: 4px 0 0; overflow-wrap: anywhere; }
-.totals { display: flex; gap: 8px 16px; flex-wrap: wrap; margin: 16px 0; padding: 0; list-style: none; font-weight: 650; }
-.report-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.file-nav { position: sticky; top: 0; z-index: 10; align-self: start; min-width: 0; padding-inline: 16px; background: var(--report-track); border: 1px solid var(--report-border); border-radius: 8px; }
-.file-nav.is-stuck { margin-inline: calc(-1 * var(--report-gutter)); padding-inline: var(--report-gutter); border-inline: 0; border-radius: 0; box-shadow: 0 3px 8px rgb(0 0 0 / 8%); }
-.file-nav > summary { min-height: 48px; padding-block: 4px; cursor: pointer; font-weight: 650; font-size: 1rem; }
-.file-nav > summary::before { order: 1; margin-inline-start: auto; margin-inline-end: 4px; }
-.file-nav-title { display: flex; align-items: center; gap: 8px; }
-.file-nav-title svg { flex-shrink: 0; }
-.file-nav-count { color: var(--report-muted); font-size: 0.875rem; font-weight: 400; }
-.file-nav > nav { max-height: 50vh; max-height: 50dvh; overflow-y: auto; padding: 4px 4px 16px; margin: 0 -4px; border-top: 1px solid var(--report-border); }
-.file-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
-.file-nav label { display: block; margin-top: 8px; font-weight: 600; }
-.file-nav input, .file-nav select { box-sizing: border-box; appearance: none; width: 100%; height: 42px; margin-top: 4px; padding: 8px 12px; border: 1px solid var(--report-inputBorder); border-radius: 6px; background-color: var(--report-input); color: var(--report-foreground); font: inherit; line-height: 1.5; }
-.select-control { display: block; position: relative; margin-top: 4px; }
-.file-nav .select-control select { appearance: none; margin-top: 0; padding-right: 36px; }
-.select-control::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--report-muted); border-bottom: 2px solid var(--report-muted); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-.file-nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 6px 16px; max-height: 12rem; overflow: auto; padding: 2px; margin: 0; list-style: none; }
-.file-nav a { display: block; color: var(--report-link); overflow-wrap: anywhere; }
-.file-nav [role="status"] { color: var(--report-muted); font-size: 0.875rem; margin: 10px 0; }
-.file-section { min-width: 0; margin-bottom: 10px; }
-.file-section, .file-section summary { scroll-margin-top: calc(var(--file-nav-height, 64px) + 16px); }
-.file-section > summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
-.file-section[open] > summary { border-bottom: 1px solid var(--report-border); }
-.note-icon { flex-shrink: 0; }
-.note-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--report-badge); color: var(--report-link); }
-.file-note { margin: 12px 14px; background: var(--report-track); border-left: 2px solid var(--report-link); border-radius: 0 6px 6px 0; }
-.file-note > summary { padding: 8px 12px; gap: 8px; cursor: pointer; color: var(--report-link); font-size: .875rem; }
-.file-note > summary::before { display: none; }
-.file-note > summary::after { content: '展開'; margin-inline-start: auto; color: var(--report-muted); font-size: .75rem; }
-.file-note[open] > summary::after { content: '收合'; }
-.file-note-body { padding: 0 12px 12px; }
-.file-note-preview { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
-.file-note label { display: block; font-weight: 600; }
-.file-note textarea { box-sizing: border-box; display: block; width: 100%; min-height: 140px; margin: 6px 0 10px; padding: 10px; resize: vertical; border: 1px solid var(--report-inputBorder); border-radius: 4px; background: var(--report-input); color: var(--report-foreground); font: inherit; }
-.file-section .no-lines { padding: 0 14px; }
+:host {
+  display: block;
+}
+.report {
+  --report-gutter: clamp(16px, 3vw, 48px);
+  background: var(--report-background);
+  color: var(--report-foreground);
+  min-height: 100vh;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+.report main {
+  margin: auto;
+  padding: var(--report-gutter);
+}
+.report h1 {
+  margin: 0 0 16px;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+}
+.report button {
+  padding: 7px 12px;
+  border: 1px solid var(--report-inputBorder);
+  border-radius: 6px;
+  background: var(--report-input);
+  color: var(--report-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.report-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.report-actions p {
+  margin: 0;
+  color: var(--report-muted);
+  font-size: 0.875rem;
+}
+.report h2 {
+  font-size: 1.125rem;
+  margin: 0 0 12px;
+}
+.report [hidden] {
+  display: none !important;
+}
+.report :focus-visible {
+  outline: 2px solid var(--report-focus);
+  outline-offset: 2px;
+}
+.report summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+}
+.report summary::-webkit-details-marker {
+  display: none;
+}
+.report summary::marker {
+  content: "";
+}
+.report summary::before {
+  content: "";
+  box-sizing: border-box;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-inline: 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.report details[open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.commits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.commit,
+.file-section {
+  background: var(--report-surface);
+  border: 1px solid var(--report-border);
+  border-radius: 8px;
+}
+.commit {
+  padding: 16px;
+}
+.commit dt {
+  font-weight: 650;
+}
+.commit code {
+  margin-inline-start: 8px;
+  color: var(--report-muted);
+}
+.commit dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.totals {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 650;
+}
+.report-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.file-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  align-self: start;
+  min-width: 0;
+  padding-inline: 16px;
+  background: var(--report-track);
+  border: 1px solid var(--report-border);
+  border-radius: 8px;
+}
+.file-nav.is-stuck {
+  margin-inline: calc(-1 * var(--report-gutter));
+  padding-inline: var(--report-gutter);
+  border-inline: 0;
+  border-radius: 0;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 8%);
+}
+.file-nav > summary {
+  min-height: 48px;
+  padding-block: 4px;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 1rem;
+}
+.file-nav > summary::before {
+  order: 1;
+  margin-inline-start: auto;
+  margin-inline-end: 4px;
+}
+.file-nav-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.file-nav-title svg {
+  flex-shrink: 0;
+}
+.file-nav-count {
+  color: var(--report-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.file-nav > nav {
+  max-height: 50vh;
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: 4px 4px 16px;
+  margin: 0 -4px;
+  border-top: 1px solid var(--report-border);
+}
+.file-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.file-nav label {
+  display: block;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.file-nav input,
+.file-nav select {
+  box-sizing: border-box;
+  appearance: none;
+  width: 100%;
+  height: 42px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--report-inputBorder);
+  border-radius: 6px;
+  background-color: var(--report-input);
+  color: var(--report-foreground);
+  font: inherit;
+  line-height: 1.5;
+}
+.select-control {
+  display: block;
+  position: relative;
+  margin-top: 4px;
+}
+.file-nav .select-control select {
+  appearance: none;
+  margin-top: 0;
+  padding-right: 36px;
+}
+.select-control::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--report-muted);
+  border-bottom: 2px solid var(--report-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.file-nav ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 6px 16px;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 2px;
+  margin: 0;
+  list-style: none;
+}
+.file-nav a {
+  display: block;
+  color: var(--report-link);
+  overflow-wrap: anywhere;
+}
+.file-nav [role="status"] {
+  color: var(--report-muted);
+  font-size: 0.875rem;
+  margin: 10px 0;
+}
+.file-section {
+  min-width: 0;
+  margin-bottom: 10px;
+}
+.file-section,
+.file-section summary {
+  scroll-margin-top: calc(var(--file-nav-height, 64px) + 16px);
+}
+.file-section > summary {
+  padding: 12px 14px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.file-section[open] > summary {
+  border-bottom: 1px solid var(--report-border);
+}
+.note-icon {
+  flex-shrink: 0;
+}
+.note-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--report-badge);
+  color: var(--report-link);
+}
+.file-note {
+  margin: 12px 14px;
+  background: var(--report-track);
+  border-left: 2px solid var(--report-link);
+  border-radius: 0 6px 6px 0;
+}
+.file-note > summary {
+  padding: 8px 12px;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--report-link);
+  font-size: 0.875rem;
+}
+.file-note > summary::before {
+  display: none;
+}
+.file-note > summary::after {
+  content: "展開";
+  margin-inline-start: auto;
+  color: var(--report-muted);
+  font-size: 0.75rem;
+}
+.file-note[open] > summary::after {
+  content: "收合";
+}
+.file-note-body {
+  padding: 0 12px 12px;
+}
+.file-note-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+.file-note label {
+  display: block;
+  font-weight: 600;
+}
+.file-note textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  margin: 6px 0 10px;
+  padding: 10px;
+  resize: vertical;
+  border: 1px solid var(--report-inputBorder);
+  border-radius: 4px;
+  background: var(--report-input);
+  color: var(--report-foreground);
+  font: inherit;
+}
+.file-section .no-lines {
+  padding: 0 14px;
+}
 /* SSR uses display: contents and clips long lines. Give each side its own scroll container. */
-.file-section [data-diff] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 0; }
-.file-section [data-code] { display: flex; min-width: 0; font-size: 13px; overflow-x: scroll; overflow-y: hidden; scrollbar-gutter: auto; }
-.file-section [data-code] > [data-gutter] { display: block; flex-shrink: 0; }
-.file-section [data-code] > [data-content] { display: block; flex: 1 0 max-content; overflow: visible; }
-.file-section [data-code]::-webkit-scrollbar { height: 10px; }
-.file-section [data-code]::-webkit-scrollbar-track { background: var(--report-track); }
-.file-section [data-code]::-webkit-scrollbar-thumb { background-color: var(--report-thumb); }
-.filename { font-weight: 600; }
-.badge { display: inline-block; background: var(--report-badge); color: var(--report-badgeText); padding: 1px 7px; border-radius: 4px; margin-inline: 6px; font-size: .8rem; }
-.file-count { display: inline-flex; gap: 8px; font-size: .875rem; }
-.added { color: var(--report-added); }
-.deleted { color: var(--report-deleted); }
+.file-section [data-diff] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 0;
+}
+.file-section [data-code] {
+  display: flex;
+  min-width: 0;
+  font-size: 13px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  scrollbar-gutter: auto;
+}
+.file-section [data-code] > [data-gutter] {
+  display: block;
+  flex-shrink: 0;
+}
+.file-section [data-code] > [data-content] {
+  display: block;
+  flex: 1 0 max-content;
+  overflow: visible;
+}
+.file-section [data-code]::-webkit-scrollbar {
+  height: 10px;
+}
+.file-section [data-code]::-webkit-scrollbar-track {
+  background: var(--report-track);
+}
+.file-section [data-code]::-webkit-scrollbar-thumb {
+  background-color: var(--report-thumb);
+}
+.filename {
+  font-weight: 600;
+}
+.badge {
+  display: inline-block;
+  background: var(--report-badge);
+  color: var(--report-badgeText);
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin-inline: 6px;
+  font-size: 0.8rem;
+}
+.file-count {
+  display: inline-flex;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.added {
+  color: var(--report-added);
+}
+.deleted {
+  color: var(--report-deleted);
+}
 @media (max-width: 750px) {
-  .file-filters { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .file-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }</style>
       <div class="report">
         <main>
@@ -133,8 +442,8 @@
 </div></dl>
           <ul class="totals" aria-label="變更摘要">
             <li>16 個檔案</li>
-            <li class="added">+69 行新增</li>
-            <li class="deleted">−55 行刪除</li>
+            <li class="added">+30 行新增</li>
+            <li class="deleted">−16 行刪除</li>
           </ul>
           <div class="report-actions"><button type="button" id="download-backup">下載可編輯備份</button><button type="button" id="download-report">下載閱讀版報告</button><p id="download-status" role="status">繼續編輯請下載備份；分享請下載閱讀版。</p></div>
           <div class="report-body">
@@ -150,7 +459,7 @@
     </nav>
   </details>
   <div><details class="file-section" id="file-1" data-status="change">
-  <summary><span class="filename">src/settings/catalog.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/catalog.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -168,7 +477,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-2" data-status="change">
-  <summary><span class="filename">src/settings/search.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/search.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -186,7 +495,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-3" data-status="change">
-  <summary><span class="filename">src/settings/cart.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/cart.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -204,7 +513,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-4" data-status="change">
-  <summary><span class="filename">src/settings/checkout.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/checkout.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -222,7 +531,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-5" data-status="change">
-  <summary><span class="filename">src/settings/shipping.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/shipping.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -240,7 +549,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-6" data-status="change">
-  <summary><span class="filename">src/settings/payment.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/payment.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -258,7 +567,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-7" data-status="change">
-  <summary><span class="filename">src/settings/inventory.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/inventory.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -276,7 +585,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-8" data-status="change">
-  <summary><span class="filename">src/settings/orders.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/orders.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -294,7 +603,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-9" data-status="change">
-  <summary><span class="filename">src/settings/notifications.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/notifications.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -312,7 +621,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-10" data-status="change">
-  <summary><span class="filename">src/settings/account.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/account.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -330,7 +639,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-11" data-status="change">
-  <summary><span class="filename">src/settings/reviews.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/reviews.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -348,7 +657,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-12" data-status="change">
-  <summary><span class="filename">src/settings/support.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/support.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">
@@ -366,7 +675,7 @@
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-13" data-status="change">
-  <summary><span class="filename">src/settings/wishlist.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/wishlist.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+2</span><span class="deleted">−1</span></span></summary>
   <details class="file-note">
     <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
     <div class="file-note-body">

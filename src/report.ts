@@ -205,8 +205,8 @@ export async function renderReport(before: Commit, after: Commit, patch: string,
       : fileDiff.type
     const name = fileDiff.prevName ? `${fileDiff.prevName} → ${fileDiff.name}` : fileDiff.name
     const stats = fileDiff.hunks.reduce((total, hunk) => ({
-      additions: total.additions + hunk.additionCount,
-      deletions: total.deletions + hunk.deletionCount,
+      additions: total.additions + hunk.additionLines,
+      deletions: total.deletions + hunk.deletionLines,
     }), { additions: 0, deletions: 0 })
     // The pinned SSR renderer emits these styles before each file's markup.
     const markup = prerenderedHTML.replace(
