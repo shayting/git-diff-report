@@ -15,6 +15,8 @@ const statusLabels = {
 
 type FileStatus = keyof typeof statusLabels
 
+const noteIcon = '<svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg>'
+
 function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
@@ -33,6 +35,81 @@ const reportScript = `(() => {
   const results = root.querySelector('#filter-count');
   const fileNav = root.querySelector('.file-nav');
   const reportBody = root.querySelector('.report-body');
+  const downloadStatus = root.querySelector('#download-status');
+  const notes = Array.from(root.querySelectorAll('.file-note'));
+
+  function updateNoteState(note, value) {
+    note.querySelector('[data-note-label]').textContent = value.trim() ? '檔案說明' : '新增說明';
+    note.closest('.file-section').querySelector('[data-note-mark]').hidden = !value.trim();
+  }
+
+  function showNote(note, editing = false) {
+    const value = note.querySelector('textarea').value;
+    updateNoteState(note, value);
+    note.querySelector('[data-note-preview]').textContent = value;
+    note.querySelector('[data-note-preview]').hidden = editing || !value.trim();
+    note.querySelector('[data-note-editor]').hidden = !editing;
+    note.querySelector('[data-note-edit]').hidden = editing;
+  }
+
+  for (const note of notes) {
+    const textarea = note.querySelector('textarea');
+    if (!textarea) continue;
+    textarea.value = note.querySelector('[data-note-preview]').textContent;
+    showNote(note);
+    const edit = () => {
+      showNote(note, true);
+      textarea.focus();
+    };
+    note.addEventListener('toggle', () => {
+      if (note.open && !textarea.value.trim()) edit();
+    });
+    note.querySelector('[data-note-edit]').addEventListener('click', edit);
+    note.querySelector('[data-note-done]').addEventListener('click', () => {
+      showNote(note);
+      if (!textarea.value.trim()) note.open = false;
+    });
+    textarea.addEventListener('input', () => {
+      updateNoteState(note, textarea.value);
+      downloadStatus.textContent = '說明有變更，請下載報告以保存。';
+    });
+  }
+
+  root.querySelector('#download-report')?.addEventListener('click', () => {
+    const copy = document.documentElement.cloneNode(true);
+    const template = document.createElement('template');
+    template.setAttribute('shadowrootmode', 'open');
+    for (const child of root.childNodes) template.content.append(child.cloneNode(true));
+    const savedNotes = template.content.querySelectorAll('.file-note');
+    notes.forEach((note, index) => {
+      const saved = savedNotes[index];
+      const value = note.querySelector('textarea').value;
+      if (!value.trim()) {
+        saved.remove();
+        return;
+      }
+      saved.querySelector('textarea').value = value;
+      showNote(saved);
+      saved.querySelector('[data-note-editor]').remove();
+      saved.querySelector('[data-note-edit]').remove();
+    });
+    for (const section of template.content.querySelectorAll('.file-section')) section.hidden = false;
+    for (const link of template.content.querySelectorAll('[data-file-link]')) link.closest('li').hidden = false;
+    template.content.querySelector('#filter-count').textContent = '顯示 ' + notes.length + ' / ' + notes.length + ' 個檔案';
+    template.content.querySelector('.file-nav').classList.remove('is-stuck');
+    template.content.querySelector('.report-actions').remove();
+    copy.querySelector('diffs-container').replaceChildren(template);
+    const blob = new Blob(['<!doctype html>\\n' + copy.outerHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'git-diff-report.annotated.html';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    downloadStatus.textContent = '已開始下載含目前說明的報告。';
+  });
   function updateStickyState() {
     const stuck = reportBody.getBoundingClientRect().top <= 0;
     fileNav.classList.toggle('is-stuck', stuck);
@@ -105,6 +182,9 @@ const styles = `
   .report { --report-gutter: clamp(16px, 3vw, 48px); background: var(--report-background); color: var(--report-foreground); min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
   .report main { margin: auto; padding: var(--report-gutter); }
   .report h1 { margin: 0 0 16px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+  .report button { padding: 7px 12px; border: 1px solid var(--report-inputBorder); border-radius: 6px; background: var(--report-input); color: var(--report-foreground); font: inherit; cursor: pointer; }
+  .report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+  .report-actions p { margin: 0; color: var(--report-muted); font-size: .875rem; }
   .report h2 { font-size: 1.125rem; margin: 0 0 12px; }
   .report [hidden] { display: none !important; }
   .report :focus-visible { outline: 2px solid var(--report-focus); outline-offset: 2px; }
@@ -140,8 +220,19 @@ const styles = `
   .file-nav [role="status"] { color: var(--report-muted); font-size: 0.875rem; margin: 10px 0; }
   .file-section { min-width: 0; margin-bottom: 10px; }
   .file-section, .file-section summary { scroll-margin-top: calc(var(--file-nav-height, 64px) + 16px); }
-  .file-section summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
-  .file-section[open] summary { border-bottom: 1px solid var(--report-border); }
+  .file-section > summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
+  .file-section[open] > summary { border-bottom: 1px solid var(--report-border); }
+  .note-icon { flex-shrink: 0; }
+  .note-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--report-badge); color: var(--report-link); }
+  .file-note { margin: 12px 14px; background: var(--report-track); border-left: 2px solid var(--report-link); border-radius: 0 6px 6px 0; }
+  .file-note > summary { padding: 8px 12px; gap: 8px; cursor: pointer; color: var(--report-link); font-size: .875rem; }
+  .file-note > summary::before { display: none; }
+  .file-note > summary::after { content: '展開'; margin-inline-start: auto; color: var(--report-muted); font-size: .75rem; }
+  .file-note[open] > summary::after { content: '收合'; }
+  .file-note-body { padding: 0 12px 12px; }
+  .file-note-preview { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+  .file-note label { display: block; font-weight: 600; }
+  .file-note textarea { box-sizing: border-box; display: block; width: 100%; min-height: 140px; margin: 6px 0 10px; padding: 10px; resize: vertical; border: 1px solid var(--report-inputBorder); border-radius: 4px; background: var(--report-input); color: var(--report-foreground); font: inherit; }
   .file-section .no-lines { padding: 0 14px; }
   /* SSR uses display: contents and clips long lines. Give each side its own scroll container. */
   .file-section [data-diff] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 0; }
@@ -213,7 +304,19 @@ export async function renderReport(before: Commit, after: Commit, patch: string,
   ).join('')
   const diffs = files.map(({ id, name, status, additions, deletions, markup }) =>
     `<details class="file-section" id="${id}" data-status="${status}">
-  <summary><span class="filename">${name}</span><span class="badge">${statusLabels[status]}</span><span class="file-count"><span class="added">+${additions}</span><span class="deleted">−${deletions}</span></span></summary>
+  <summary><span class="filename">${name}</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden>${noteIcon}</span><span class="badge">${statusLabels[status]}</span><span class="file-count"><span class="added">+${additions}</span><span class="deleted">−${deletions}</span></span></summary>
+  <details class="file-note">
+    <summary>${noteIcon}<span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="${id}-note">檔案說明（純文字）</label>
+        <textarea id="${id}-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   ${markup}
 </details>`,
   ).join('\n')
@@ -257,6 +360,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string,
             <li class="added">+${totalAdded} 行新增</li>
             <li class="deleted">−${totalDeleted} 行刪除</li>
           </ul>
+          ${files.length ? `<div class="report-actions"><button type="button" id="download-report">下載含說明的報告</button><p id="download-status" role="status">說明會隨下載的 HTML 保存。</p></div>` : ''}
           ${body}
         </main>
       </div>

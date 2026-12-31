@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-+QwHGB7QnUv5xakUer51TS2zlAIhjZhHmdWDpPbttx0='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mt5QpMKNSCtG+VZ8n6/rJAkfG+Xnn37So+ASvkVIaqo='">
   <title>Git Diff Report</title>
   <style>body { margin: 0; }</style>
 </head>
@@ -35,6 +35,9 @@
   .report { --report-gutter: clamp(16px, 3vw, 48px); background: var(--report-background); color: var(--report-foreground); min-height: 100vh; font: 16px/1.5 system-ui, sans-serif; }
   .report main { margin: auto; padding: var(--report-gutter); }
   .report h1 { margin: 0 0 16px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+  .report button { padding: 7px 12px; border: 1px solid var(--report-inputBorder); border-radius: 6px; background: var(--report-input); color: var(--report-foreground); font: inherit; cursor: pointer; }
+  .report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+  .report-actions p { margin: 0; color: var(--report-muted); font-size: .875rem; }
   .report h2 { font-size: 1.125rem; margin: 0 0 12px; }
   .report [hidden] { display: none !important; }
   .report :focus-visible { outline: 2px solid var(--report-focus); outline-offset: 2px; }
@@ -70,8 +73,19 @@
   .file-nav [role="status"] { color: var(--report-muted); font-size: 0.875rem; margin: 10px 0; }
   .file-section { min-width: 0; margin-bottom: 10px; }
   .file-section, .file-section summary { scroll-margin-top: calc(var(--file-nav-height, 64px) + 16px); }
-  .file-section summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
-  .file-section[open] summary { border-bottom: 1px solid var(--report-border); }
+  .file-section > summary { padding: 12px 14px; cursor: pointer; overflow-wrap: anywhere; }
+  .file-section[open] > summary { border-bottom: 1px solid var(--report-border); }
+  .note-icon { flex-shrink: 0; }
+  .note-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--report-badge); color: var(--report-link); }
+  .file-note { margin: 12px 14px; background: var(--report-track); border-left: 2px solid var(--report-link); border-radius: 0 6px 6px 0; }
+  .file-note > summary { padding: 8px 12px; gap: 8px; cursor: pointer; color: var(--report-link); font-size: .875rem; }
+  .file-note > summary::before { display: none; }
+  .file-note > summary::after { content: '展開'; margin-inline-start: auto; color: var(--report-muted); font-size: .75rem; }
+  .file-note[open] > summary::after { content: '收合'; }
+  .file-note-body { padding: 0 12px 12px; }
+  .file-note-preview { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+  .file-note label { display: block; font-weight: 600; }
+  .file-note textarea { box-sizing: border-box; display: block; width: 100%; min-height: 140px; margin: 6px 0 10px; padding: 10px; resize: vertical; border: 1px solid var(--report-inputBorder); border-radius: 4px; background: var(--report-input); color: var(--report-foreground); font: inherit; }
   .file-section .no-lines { padding: 0 14px; }
   /* SSR uses display: contents and clips long lines. Give each side its own scroll container. */
   .file-section [data-diff] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 0; }
@@ -105,6 +119,7 @@
             <li class="added">+69 行新增</li>
             <li class="deleted">−55 行刪除</li>
           </ul>
+          <div class="report-actions"><button type="button" id="download-report">下載含說明的報告</button><p id="download-status" role="status">說明會隨下載的 HTML 保存。</p></div>
           <div class="report-body">
   <details class="file-nav">
     <summary><span class="file-nav-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 5h10M7 10h10M7 15h10M3 5h1M3 10h1M3 15h1"/></svg>異動檔案</span><span class="file-nav-count">16 個檔案</span></summary>
@@ -118,93 +133,285 @@
     </nav>
   </details>
   <div><details class="file-section" id="file-1" data-status="change">
-  <summary><span class="filename">src/settings/catalog.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/catalog.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-1-note">檔案說明（純文字）</label>
+        <textarea id="file-1-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> catalog</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  pageSize: </span><span data-diff-span=""><span style="color:#005CC5">12</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> catalog</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  pageSize: </span><span data-diff-span=""><span style="color:#005CC5">24</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-2" data-status="change">
-  <summary><span class="filename">src/settings/search.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/search.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-2-note">檔案說明（純文字）</label>
+        <textarea id="file-2-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> search</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  minQueryLength: </span><span data-diff-span=""><span style="color:#005CC5">3</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> search</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  minQueryLength: </span><span data-diff-span=""><span style="color:#005CC5">2</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-3" data-status="change">
-  <summary><span class="filename">src/settings/cart.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/cart.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-3-note">檔案說明（純文字）</label>
+        <textarea id="file-3-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> cart</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  maxItems: </span><span data-diff-span=""><span style="color:#005CC5">20</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> cart</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  maxItems: </span><span data-diff-span=""><span style="color:#005CC5">30</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-4" data-status="change">
-  <summary><span class="filename">src/settings/checkout.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/checkout.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-4-note">檔案說明（純文字）</label>
+        <textarea id="file-4-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> checkout</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  guestCheckout: </span><span data-diff-span=""><span style="color:#005CC5">false</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> checkout</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  guestCheckout: </span><span data-diff-span=""><span style="color:#005CC5">true</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-5" data-status="change">
-  <summary><span class="filename">src/settings/shipping.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/shipping.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-5-note">檔案說明（純文字）</label>
+        <textarea id="file-5-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> shipping</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  freeShippingThreshold: </span><span data-diff-span=""><span style="color:#005CC5">1000</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> shipping</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  freeShippingThreshold: </span><span data-diff-span=""><span style="color:#005CC5">800</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-6" data-status="change">
-  <summary><span class="filename">src/settings/payment.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/payment.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-6-note">檔案說明（純文字）</label>
+        <textarea id="file-6-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> payment</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  retryLimit: </span><span data-diff-span=""><span style="color:#005CC5">1</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> payment</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  retryLimit: </span><span data-diff-span=""><span style="color:#005CC5">3</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-7" data-status="change">
-  <summary><span class="filename">src/settings/inventory.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/inventory.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-7-note">檔案說明（純文字）</label>
+        <textarea id="file-7-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> inventory</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  lowStockThreshold: </span><span data-diff-span=""><span style="color:#005CC5">5</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> inventory</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  lowStockThreshold: </span><span data-diff-span=""><span style="color:#005CC5">10</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-8" data-status="change">
-  <summary><span class="filename">src/settings/orders.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/orders.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-8-note">檔案說明（純文字）</label>
+        <textarea id="file-8-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> orders</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  historyPageSize: </span><span data-diff-span=""><span style="color:#005CC5">10</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> orders</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  historyPageSize: </span><span data-diff-span=""><span style="color:#005CC5">20</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-9" data-status="change">
-  <summary><span class="filename">src/settings/notifications.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/notifications.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-9-note">檔案說明（純文字）</label>
+        <textarea id="file-9-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> notifications</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  emailEnabled: </span><span data-diff-span=""><span style="color:#005CC5">false</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> notifications</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  emailEnabled: </span><span data-diff-span=""><span style="color:#005CC5">true</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-10" data-status="change">
-  <summary><span class="filename">src/settings/account.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/account.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-10-note">檔案說明（純文字）</label>
+        <textarea id="file-10-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> account</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  sessionMinutes: </span><span data-diff-span=""><span style="color:#005CC5">30</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> account</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  sessionMinutes: </span><span data-diff-span=""><span style="color:#005CC5">60</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-11" data-status="change">
-  <summary><span class="filename">src/settings/reviews.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/reviews.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-11-note">檔案說明（純文字）</label>
+        <textarea id="file-11-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> reviews</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  moderationEnabled: </span><span data-diff-span=""><span style="color:#005CC5">false</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> reviews</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  moderationEnabled: </span><span data-diff-span=""><span style="color:#005CC5">true</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-12" data-status="change">
-  <summary><span class="filename">src/settings/support.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/support.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-12-note">檔案說明（純文字）</label>
+        <textarea id="file-12-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> support</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  responseHours: </span><span data-diff-span=""><span style="color:#005CC5">48</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> support</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  responseHours: </span><span data-diff-span=""><span style="color:#005CC5">24</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-13" data-status="change">
-  <summary><span class="filename">src/settings/wishlist.ts</span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <summary><span class="filename">src/settings/wishlist.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">修改</span><span class="file-count"><span class="added">+5</span><span class="deleted">−4</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-13-note">檔案說明（純文字）</label>
+        <textarea id="file-13-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="split" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-gutter-buffer="buffer" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh);"></div><div data-line-type="context" data-column-number="3" data-line-index="4,3"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="5,4"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> wishlist</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  maxItems: </span><span data-diff-span=""><span style="color:#005CC5">50</span></span><span style="color:#24292E">,</span></div><div data-content-buffer="" data-buffer-size="1" style="grid-row: span 1;min-height:calc(1 * 1lh)"></div><div data-line="3" data-alt-line="4" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="4" data-alt-line="5" data-line-type="context" data-line-index="5,4">
 </div></div></code><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 5"><div data-line-type="context" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="2,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="3,2"><span data-line-number-content="">3</span></div><div data-line-type="context" data-column-number="4" data-line-index="4,3"><span data-line-number-content="">4</span></div><div data-line-type="context" data-column-number="5" data-line-index="5,4"><span data-line-number-content="">5</span></div></div><div data-content="" style="grid-row: span 5"><div data-line="1" data-alt-line="1" data-line-type="context" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> wishlist</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="2,1"><span style="color:#24292E">  maxItems: </span><span data-diff-span=""><span style="color:#005CC5">100</span></span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="3,2"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="4" data-alt-line="3" data-line-type="context" data-line-index="4,3"><span style="color:#24292E">};</span></div><div data-line="5" data-alt-line="4" data-line-type="context" data-line-index="5,4">
 </div></div></code></pre>
 </details>
 <details class="file-section" id="file-14" data-status="new">
-  <summary><span class="filename">src/settings/coupons.ts</span><span class="badge">新增</span><span class="file-count"><span class="added">+4</span><span class="deleted">−0</span></span></summary>
+  <summary><span class="filename">src/settings/coupons.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">新增</span><span class="file-count"><span class="added">+4</span><span class="deleted">−0</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-14-note">檔案說明（純文字）</label>
+        <textarea id="file-14-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="single" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-additions=""><div data-gutter="" style="grid-row: span 4"><div data-line-type="change-addition" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-addition" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-line-type="change-addition" data-column-number="3" data-line-index="2,2"><span data-line-number-content="">3</span></div><div data-line-type="change-addition" data-column-number="4" data-line-index="3,3"><span data-line-number-content="">4</span></div></div><div data-content="" style="grid-row: span 4"><div data-line="1" data-line-type="change-addition" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> coupons</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-addition" data-line-index="1,1"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">true</span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-addition" data-line-index="2,2"><span style="color:#24292E">  maxPerOrder: </span><span style="color:#005CC5">1</span><span style="color:#24292E">,</span></div><div data-line="4" data-line-type="change-addition" data-line-index="3,3"><span style="color:#24292E">};</span></div></div></code></pre>
 </details>
 <details class="file-section" id="file-15" data-status="deleted">
-  <summary><span class="filename">src/settings/legacy.ts</span><span class="badge">刪除</span><span class="file-count"><span class="added">+0</span><span class="deleted">−3</span></span></summary>
+  <summary><span class="filename">src/settings/legacy.ts</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">刪除</span><span class="file-count"><span class="added">+0</span><span class="deleted">−3</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-15-note">檔案說明（純文字）</label>
+        <textarea id="file-15-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <svg data-icon-sprite data-icon-sprite-partial aria-hidden="true" width="0" height="0"></svg><pre data-diff="" data-diff-type="single" data-overflow="scroll" data-background="" data-indicators="bars" style="--diffs-min-number-column-width-default:1ch;" data-dehydrated=""><code data-code="" data-deletions=""><div data-gutter="" style="grid-row: span 3"><div data-line-type="change-deletion" data-column-number="1" data-line-index="0,0"><span data-line-number-content="">1</span></div><div data-line-type="change-deletion" data-column-number="2" data-line-index="1,1"><span data-line-number-content="">2</span></div><div data-line-type="change-deletion" data-column-number="3" data-line-index="2,2"><span data-line-number-content="">3</span></div></div><div data-content="" style="grid-row: span 3"><div data-line="1" data-line-type="change-deletion" data-line-index="0,0"><span style="color:#D73A49">export</span><span style="color:#D73A49"> const</span><span style="color:#005CC5"> legacy</span><span style="color:#D73A49"> =</span><span style="color:#24292E"> {</span></div><div data-line="2" data-line-type="change-deletion" data-line-index="1,1"><span style="color:#24292E">  enabled: </span><span style="color:#005CC5">false</span><span style="color:#24292E">,</span></div><div data-line="3" data-line-type="change-deletion" data-line-index="2,2"><span style="color:#24292E">};</span></div></div></code></pre>
 </details>
 <details class="file-section" id="file-16" data-status="renamed">
-  <summary><span class="filename">docs/shop.txt → docs/store.txt</span><span class="badge">重新命名</span><span class="file-count"><span class="added">+0</span><span class="deleted">−0</span></span></summary>
+  <summary><span class="filename">docs/shop.txt → docs/store.txt</span><span class="note-mark" data-note-mark role="img" aria-label="有檔案說明" title="有檔案說明" hidden><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg></span><span class="badge">重新命名</span><span class="file-count"><span class="added">+0</span><span class="deleted">−0</span></span></summary>
+  <details class="file-note">
+    <summary><svg class="note-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/><path d="M8 8h8M8 12h5"/></svg><span data-note-label>新增說明</span></summary>
+    <div class="file-note-body">
+      <p class="file-note-preview" data-note-preview hidden></p>
+      <button type="button" data-note-edit>編輯說明</button>
+      <div data-note-editor hidden>
+        <label for="file-16-note">檔案說明（純文字）</label>
+        <textarea id="file-16-note" placeholder="補充修改原因、注意事項或驗證方式…"></textarea>
+        <button type="button" data-note-done>完成</button>
+      </div>
+    </div>
+  </details>
   <p class="no-lines">此檔案無逐行差異。</p>
 </details></div>
 </div>
@@ -219,6 +426,81 @@
   const results = root.querySelector('#filter-count');
   const fileNav = root.querySelector('.file-nav');
   const reportBody = root.querySelector('.report-body');
+  const downloadStatus = root.querySelector('#download-status');
+  const notes = Array.from(root.querySelectorAll('.file-note'));
+
+  function updateNoteState(note, value) {
+    note.querySelector('[data-note-label]').textContent = value.trim() ? '檔案說明' : '新增說明';
+    note.closest('.file-section').querySelector('[data-note-mark]').hidden = !value.trim();
+  }
+
+  function showNote(note, editing = false) {
+    const value = note.querySelector('textarea').value;
+    updateNoteState(note, value);
+    note.querySelector('[data-note-preview]').textContent = value;
+    note.querySelector('[data-note-preview]').hidden = editing || !value.trim();
+    note.querySelector('[data-note-editor]').hidden = !editing;
+    note.querySelector('[data-note-edit]').hidden = editing;
+  }
+
+  for (const note of notes) {
+    const textarea = note.querySelector('textarea');
+    if (!textarea) continue;
+    textarea.value = note.querySelector('[data-note-preview]').textContent;
+    showNote(note);
+    const edit = () => {
+      showNote(note, true);
+      textarea.focus();
+    };
+    note.addEventListener('toggle', () => {
+      if (note.open && !textarea.value.trim()) edit();
+    });
+    note.querySelector('[data-note-edit]').addEventListener('click', edit);
+    note.querySelector('[data-note-done]').addEventListener('click', () => {
+      showNote(note);
+      if (!textarea.value.trim()) note.open = false;
+    });
+    textarea.addEventListener('input', () => {
+      updateNoteState(note, textarea.value);
+      downloadStatus.textContent = '說明有變更，請下載報告以保存。';
+    });
+  }
+
+  root.querySelector('#download-report')?.addEventListener('click', () => {
+    const copy = document.documentElement.cloneNode(true);
+    const template = document.createElement('template');
+    template.setAttribute('shadowrootmode', 'open');
+    for (const child of root.childNodes) template.content.append(child.cloneNode(true));
+    const savedNotes = template.content.querySelectorAll('.file-note');
+    notes.forEach((note, index) => {
+      const saved = savedNotes[index];
+      const value = note.querySelector('textarea').value;
+      if (!value.trim()) {
+        saved.remove();
+        return;
+      }
+      saved.querySelector('textarea').value = value;
+      showNote(saved);
+      saved.querySelector('[data-note-editor]').remove();
+      saved.querySelector('[data-note-edit]').remove();
+    });
+    for (const section of template.content.querySelectorAll('.file-section')) section.hidden = false;
+    for (const link of template.content.querySelectorAll('[data-file-link]')) link.closest('li').hidden = false;
+    template.content.querySelector('#filter-count').textContent = '顯示 ' + notes.length + ' / ' + notes.length + ' 個檔案';
+    template.content.querySelector('.file-nav').classList.remove('is-stuck');
+    template.content.querySelector('.report-actions').remove();
+    copy.querySelector('diffs-container').replaceChildren(template);
+    const blob = new Blob(['<!doctype html>\n' + copy.outerHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'git-diff-report.annotated.html';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    downloadStatus.textContent = '已開始下載含目前說明的報告。';
+  });
   function updateStickyState() {
     const stuck = reportBody.getBoundingClientRect().top <= 0;
     fileNav.classList.toggle('is-stuck', stuck);
