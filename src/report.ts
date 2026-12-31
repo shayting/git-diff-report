@@ -71,11 +71,11 @@ const reportScript = `(() => {
     });
     textarea.addEventListener('input', () => {
       updateNoteState(note, textarea.value);
-      downloadStatus.textContent = '說明有變更，請下載報告以保存。';
+      downloadStatus.textContent = '說明有變更，請下載可編輯備份以保存進度。';
     });
   }
 
-  root.querySelector('#download-report')?.addEventListener('click', () => {
+  function downloadReport(editable) {
     const copy = document.documentElement.cloneNode(true);
     const template = document.createElement('template');
     template.setAttribute('shadowrootmode', 'open');
@@ -84,32 +84,40 @@ const reportScript = `(() => {
     notes.forEach((note, index) => {
       const saved = savedNotes[index];
       const value = note.querySelector('textarea').value;
-      if (!value.trim()) {
+      if (!editable && !value.trim()) {
         saved.remove();
         return;
       }
       saved.querySelector('textarea').value = value;
       showNote(saved);
-      saved.querySelector('[data-note-editor]').remove();
-      saved.querySelector('[data-note-edit]').remove();
+      if (!editable) {
+        saved.querySelector('[data-note-editor]').remove();
+        saved.querySelector('[data-note-edit]').remove();
+      }
     });
     for (const section of template.content.querySelectorAll('.file-section')) section.hidden = false;
     for (const link of template.content.querySelectorAll('[data-file-link]')) link.closest('li').hidden = false;
     template.content.querySelector('#filter-count').textContent = '顯示 ' + notes.length + ' / ' + notes.length + ' 個檔案';
     template.content.querySelector('.file-nav').classList.remove('is-stuck');
-    template.content.querySelector('.report-actions').remove();
+    if (editable) {
+      template.content.querySelector('#download-status').textContent = '繼續編輯請下載備份；分享請下載閱讀版。';
+    } else {
+      template.content.querySelector('.report-actions').remove();
+    }
     copy.querySelector('diffs-container').replaceChildren(template);
     const blob = new Blob(['<!doctype html>\\n' + copy.outerHTML], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'git-diff-report.annotated.html';
+    link.download = editable ? 'git-diff-report.backup.html' : 'git-diff-report.annotated.html';
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    downloadStatus.textContent = '已開始下載含目前說明的報告。';
-  });
+    downloadStatus.textContent = editable ? '已開始下載可編輯備份，重新開啟即可繼續編輯。' : '已開始下載含目前說明的閱讀版報告。';
+  }
+  root.querySelector('#download-report')?.addEventListener('click', () => downloadReport(false));
+  root.querySelector('#download-backup')?.addEventListener('click', () => downloadReport(true));
   function updateStickyState() {
     const stuck = reportBody.getBoundingClientRect().top <= 0;
     fileNav.classList.toggle('is-stuck', stuck);
@@ -360,7 +368,7 @@ export async function renderReport(before: Commit, after: Commit, patch: string,
             <li class="added">+${totalAdded} 行新增</li>
             <li class="deleted">−${totalDeleted} 行刪除</li>
           </ul>
-          ${files.length ? `<div class="report-actions"><button type="button" id="download-report">下載含說明的報告</button><p id="download-status" role="status">說明會隨下載的 HTML 保存。</p></div>` : ''}
+          ${files.length ? `<div class="report-actions"><button type="button" id="download-backup">下載可編輯備份</button><button type="button" id="download-report">下載閱讀版報告</button><p id="download-status" role="status">繼續編輯請下載備份；分享請下載閱讀版。</p></div>` : ''}
           ${body}
         </main>
       </div>
