@@ -17,6 +17,8 @@ npm run demo
 
 示範資料位於 [demo/example.patch](demo/example.patch)，產生程式位於 [scripts/generate-demo.mjs](scripts/generate-demo.mjs)。
 
+報告的主要樣式與淺／深色配色位於 [src/report.css](src/report.css)。修改 CSS 後執行 `npm run build`，或執行 `npm run demo` 重新產生示範報告。建置時會將 CSS 複製到 `dist`，產生報告時只將對應主題的配色與共用樣式嵌入 HTML；分享及下載的報告仍是單一 HTML，不需要額外的 CSS 檔案。
+
 ## 安裝
 
 需要 Node.js 24 或更新版本，以及已安裝的 Git。解壓縮後，在專案目錄執行：

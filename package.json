@@ -10,7 +10,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/copy-assets.mjs",
     "demo": "npm run build && node scripts/generate-demo.mjs",
     "prepack": "npm run build"
   },
