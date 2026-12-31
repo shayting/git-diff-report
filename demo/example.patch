@@ -1,0 +1,151 @@
+diff --git a/src/settings/catalog.ts b/src/settings/catalog.ts
+--- a/src/settings/catalog.ts
++++ b/src/settings/catalog.ts
+@@ -1,4 +1,5 @@
+ export const catalog = {
+-  pageSize: 12,
++  pageSize: 24,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/search.ts b/src/settings/search.ts
+--- a/src/settings/search.ts
++++ b/src/settings/search.ts
+@@ -1,4 +1,5 @@
+ export const search = {
+-  minQueryLength: 3,
++  minQueryLength: 2,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/cart.ts b/src/settings/cart.ts
+--- a/src/settings/cart.ts
++++ b/src/settings/cart.ts
+@@ -1,4 +1,5 @@
+ export const cart = {
+-  maxItems: 20,
++  maxItems: 30,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/checkout.ts b/src/settings/checkout.ts
+--- a/src/settings/checkout.ts
++++ b/src/settings/checkout.ts
+@@ -1,4 +1,5 @@
+ export const checkout = {
+-  guestCheckout: false,
++  guestCheckout: true,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/shipping.ts b/src/settings/shipping.ts
+--- a/src/settings/shipping.ts
++++ b/src/settings/shipping.ts
+@@ -1,4 +1,5 @@
+ export const shipping = {
+-  freeShippingThreshold: 1000,
++  freeShippingThreshold: 800,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/payment.ts b/src/settings/payment.ts
+--- a/src/settings/payment.ts
++++ b/src/settings/payment.ts
+@@ -1,4 +1,5 @@
+ export const payment = {
+-  retryLimit: 1,
++  retryLimit: 3,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/inventory.ts b/src/settings/inventory.ts
+--- a/src/settings/inventory.ts
++++ b/src/settings/inventory.ts
+@@ -1,4 +1,5 @@
+ export const inventory = {
+-  lowStockThreshold: 5,
++  lowStockThreshold: 10,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/orders.ts b/src/settings/orders.ts
+--- a/src/settings/orders.ts
++++ b/src/settings/orders.ts
+@@ -1,4 +1,5 @@
+ export const orders = {
+-  historyPageSize: 10,
++  historyPageSize: 20,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/notifications.ts b/src/settings/notifications.ts
+--- a/src/settings/notifications.ts
++++ b/src/settings/notifications.ts
+@@ -1,4 +1,5 @@
+ export const notifications = {
+-  emailEnabled: false,
++  emailEnabled: true,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/account.ts b/src/settings/account.ts
+--- a/src/settings/account.ts
++++ b/src/settings/account.ts
+@@ -1,4 +1,5 @@
+ export const account = {
+-  sessionMinutes: 30,
++  sessionMinutes: 60,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/reviews.ts b/src/settings/reviews.ts
+--- a/src/settings/reviews.ts
++++ b/src/settings/reviews.ts
+@@ -1,4 +1,5 @@
+ export const reviews = {
+-  moderationEnabled: false,
++  moderationEnabled: true,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/support.ts b/src/settings/support.ts
+--- a/src/settings/support.ts
++++ b/src/settings/support.ts
+@@ -1,4 +1,5 @@
+ export const support = {
+-  responseHours: 48,
++  responseHours: 24,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/wishlist.ts b/src/settings/wishlist.ts
+--- a/src/settings/wishlist.ts
++++ b/src/settings/wishlist.ts
+@@ -1,4 +1,5 @@
+ export const wishlist = {
+-  maxItems: 50,
++  maxItems: 100,
++  enabled: true,
+ };
+ 
+diff --git a/src/settings/coupons.ts b/src/settings/coupons.ts
+new file mode 100644
+--- /dev/null
++++ b/src/settings/coupons.ts
+@@ -0,0 +1,4 @@
++export const coupons = {
++  enabled: true,
++  maxPerOrder: 1,
++};
+diff --git a/src/settings/legacy.ts b/src/settings/legacy.ts
+deleted file mode 100644
+--- a/src/settings/legacy.ts
++++ /dev/null
+@@ -1,3 +0,0 @@
+-export const legacy = {
+-  enabled: false,
+-};
+diff --git a/docs/shop.txt b/docs/store.txt
+similarity index 100%
+rename from docs/shop.txt
+rename to docs/store.txt
